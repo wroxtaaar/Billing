@@ -34,7 +34,7 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
 /* ---- bill ---- */
 .bill{width:794px;margin:auto;background:#F6E8C8;color:#2b2185;border:2px solid #1a1260;font:13.5px Arial,Helvetica,sans-serif;position:relative}
 .bill *{box-sizing:border-box}
-.bill .v{color:#243B70;font-weight:700;text-align:center}.bill .a .v{color:#243B70;text-align:center}
+.bill .fx{color:#243B70;font-weight:700}.bill .v{color:#243B70;font-weight:700;text-align:center}.bill .a .v{color:#243B70;text-align:center}
 .bill .s{position:relative;border-bottom:2.5px solid #1a1260}
 .bill .a{position:absolute;white-space:nowrap}
 .bill .br{border-right:2.5px solid #1a1260}
@@ -349,14 +349,14 @@ c:same?null:{n:val("cn"),a:val("ca"),g:val("cg").toUpperCase(),s:val("cs"),c:val
 function calc(B){const sub=B.items.reduce((s,i)=>s+(+i.q||0)*(+i.r||0),0),base=sub+B.chg;
 let m=B.tx;if(m==="auto")m=(B.b.c||"09")==="09"?"intra":"inter";
 const cg=m==="intra"?base*.09:0,sg=cg,ig=m==="inter"?base*.18:0,tax=cg+sg+ig;return{sub,base,m,cg,sg,ig,tax,tot:base+tax}}
-function gsBox(g){return`<div class="gs">${[...Array(15)].map((_,i)=>`<span>${esc(g[i]||"")}</span>`).join("")}</div>`}
-function party(p,t,cp){const row=(top,inner,extra)=>`<div class="a" style="left:8px;right:8px;top:${top}px;${extra||""}">${inner}</div>`,fl="display:flex;gap:6px;align-items:baseline",address=String(p.a||""),addressFont=address.length<=38?15.5:13;
+function gsBox(g,fs){return`<div class="gs">${[...Array(15)].map((_,i)=>`<span${fs?` style="font-size:${fs}px"`:""}>${esc(g[i]||"")}</span>`).join("")}</div>`}
+function party(p,t,cp,fs,gf){const sf=fs?`font-size:${fs}px;`:"",row=(top,inner,extra)=>`<div class="a" style="left:8px;right:8px;top:${top}px;${extra||""}">${inner}</div>`,fl="display:flex;gap:6px;align-items:baseline",address=String(p.a||""),addressFont=address.length<=38?15.5:13;
 return row(t[0],`<span>Name :</span><i class="dl v">${esc(p.n)}</i>`,fl)+
 row(t[1],`<span>Address</span><i class="dl v" style="white-space:normal;font-size:${addressFont}px;line-height:${addressFont>14?18:16}px;max-height:34px">${esc(address)}</i>`,fl)+
-row(t[2],`<span>GSTIN :</span><div style="flex:1;height:100%">${gsBox(p.g||"")}</div>`,"height:36px;display:flex;gap:6px;align-items:center")+
-row(t[3],`State : <span class="v">${esc(p.s)}</span>`)+
-`<div class="a" style="left:${cp}%;top:${t[3]}px">State Code: <span class="v">${esc(p.c)}</span></div>`}
-function rr(label,val,top){return`<div class="a" style="left:8px;right:6px;top:${top}px;display:flex;gap:4px;align-items:baseline"><span>${label}</span><i class="dl v">${esc(val)}</i></div>`}
+row(t[2],`<span>GSTIN :</span><div style="flex:1;height:100%">${gsBox(p.g||"",gf||0)}</div>`,"height:36px;display:flex;gap:6px;align-items:center"+(fs?`;font-size:${fs}px`:""))+
+row(t[3],`State : <span class="v">${esc(p.s)}</span>`,sf)+
+`<div class="a" style="left:${cp}%;top:${t[3]}px;${sf}">State Code: <span class="v">${esc(p.c)}</span></div>`}
+function rr(label,val,top){return`<div class="a" style="left:8px;right:6px;top:${top}px;display:flex;gap:4px;align-items:baseline;font-size:16px"><span>${label}</span><i class="dl v" style="font-size:16.5px">${esc(val)}</i></div>`}
 function T(l,v,h){return`<div class="tr" style="height:${h}px"><span style="width:70%;border-right:2px solid #1a1260;font-weight:600">${l}</span><span class="v" style="flex:1;justify-content:center;text-align:center">${v}</span></div>`}
 let entryColor=store.get("fsw_entry_color","red")==="blue"?"blue":"red";
 function applyEntryColor(){const red=entryColor==="red";$("bill").classList.toggle("entry-red",red);$("previewBill").classList.toggle("entry-red",red);$("entryBlue").classList.toggle("active",!red);$("entryRed").classList.toggle("active",red);$("entryBlue").setAttribute("aria-pressed",String(!red));$("entryRed").setAttribute("aria-pressed",String(red))}
@@ -370,12 +370,12 @@ const F="font-family:'Century Schoolbook','Bookman Old Style',Georgia,serif",L="
 $("bill").innerHTML=`<div class="s" style="height:86px"><svg width="100%" height="58" viewBox="0 0 790 58" style="display:block"><text x="55" y="48" textLength="671" lengthAdjust="spacingAndGlyphs" style="${F}" font-weight="700" font-size="64" fill="#2b2185">FANCY STEEL WORKS</text></svg><svg width="100%" height="28" viewBox="0 0 790 28" style="display:block"><text x="112" y="21" textLength="557" lengthAdjust="spacingAndGlyphs" font-family="Arial,Helvetica,sans-serif" font-weight="700" font-size="21" fill="#2b2185">G.T. ROAD, DEOBAND (SAHARANPUR) M: 9897012107</text></svg></div>
 <div class="s" style="height:39px"><div class="a" style="left:10px;top:9px;font:700 19px Arial">GSTIN: 09CGFPS8637E1ZX</div><div class="a" style="left:40%;top:4px;font:700 28px Arial">Tax Invoice</div><div class="a" style="left:72%;top:3px;font-size:9.5px;line-height:11px">White &nbsp;&nbsp;&nbsp; Original for Recipient<br>Pink &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; Duplicate for Supplier/Transporter<br>Yellow &nbsp;&nbsp; Triplicate for Supplier</div></div>
 <div class="s" style="height:144px;display:flex"><div class="br" style="width:56%;position:relative">
-<div class="a" style="left:8px;top:18px">Invoice No.: <span class="v">${esc(B.inv)}</span></div><div class="a" style="left:60%;top:16px">Invoice Date <span class="v">${dmy(B.date)}</span></div>
+<div class="a" style="left:8px;top:16px;font-size:17px">Invoice No.: <span class="v">${esc(B.inv)}</span></div><div class="a" style="left:48%;top:16px;font-size:17px">Invoice Date <span class="v">${dmy(B.date)}</span></div>
 <div class="a" style="left:8px;top:70px">Reverse Charge: ${B.rev?`<span class="v">${B.rev}</span>`:"Y/N"}</div>
-<div class="a" style="left:8px;top:118px">State : <span class="v">Uttar Pradesh</span></div><div class="a" style="left:73%;top:116px">State Code : 09</div></div>
+<div class="a" style="left:8px;top:115px;font-size:17px">State : <span class="fx">Uttar Pradesh</span></div><div class="a" style="left:70%;top:115px;font-size:17px">State Code : <span class="fx">09</span></div></div>
 <div style="flex:1;position:relative">${rr("Transportation Mode",B.tm,10)}${rr("Vehicle Number",B.vn,45)}${rr("Date of Supply",dmy(B.date),77)}${rr("Place of Supply",B.ps,111)}</div></div>
 <div class="s" style="height:25px"><div class="a" style="left:17.8%;top:7px;font:600 10px Arial">Details of Receiver | Billed to:</div><div class="a" style="left:67%;top:6px;font:600 10px Arial">Details of Consignee | Shipped to:</div></div>
-<div class="s" style="height:189px;display:flex"><div class="br" style="width:64%;position:relative">${party(B.b,[30,79,117,170],59)}</div><div style="flex:1;position:relative">${party(con,[26,74,113,166],54)}</div></div>
+<div class="s" style="height:189px;display:flex"><div class="br" style="width:64%;position:relative">${party(B.b,[30,79,117,170],56,16,17)}</div><div style="flex:1;position:relative">${party(con,[26,74,113,166],54,15,15)}</div></div>
 <table style="border:0"><colgroup><col style="width:4%"><col style="width:50%"><col style="width:10.5%"><col style="width:13%"><col style="width:10.5%"><col style="width:12%"></colgroup><tr><th>Sr.<br>No.</th><th>Name of Product / Service</th><th>HSN<br>ACS</th><th>Qty</th><th>Rate</th><th>Amount</th></tr>${tr}</table>
 <div style="display:flex;height:383px;border-top:2.5px solid ${L}">
 <div class="br" style="width:65.5%;display:flex;flex-direction:column">
