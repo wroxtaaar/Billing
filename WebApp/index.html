@@ -49,8 +49,9 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
 .bill .tr{display:flex;border-bottom:2px solid #1a1260}.bill .tr>span{padding:0 6px;display:flex;align-items:center}
 @media print{@page{size:A4;margin:3mm}body{background:#fff}.ui{display:none!important}#wrap{zoom:.93!important;padding:0!important;background:none!important;width:794px!important}.bill{margin:0 auto}}
 
-.preview-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:4px 2px 8px}.preview-heading h3{margin:0!important}.preview-actions{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.color-choice{display:inline-flex;align-items:center;gap:6px}.color-choice.active{border-color:var(--ac);box-shadow:inset 0 0 0 1px var(--ac)}.color-dot{display:inline-block;width:13px;height:13px;border-radius:50%;border:1px solid #ffffff66}.color-dot.blue{background:#243B70}.color-dot.red{background:#c62828}.bill.entry-red .v,.bill.entry-red td,.bill.entry-red .gs span{color:#c62828!important}#previewFull{position:fixed;inset:0;z-index:1000;background:#171522;display:flex;flex-direction:column;padding:env(safe-area-inset-top,8px) 0 env(safe-area-inset-bottom,8px)}#previewFull.hide{display:none}.preview-toolbar{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;padding:8px;background:#211e32;color:#fff}.preview-toolbar .btn{padding:8px 12px}.preview-toolbar #zoomLabel{min-width:48px;text-align:center;font-weight:700;color:#fff}#previewViewport{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;padding:14px 10px 28px;touch-action:pan-x pan-y;-webkit-overflow-scrolling:touch}#previewStage{width:838px;padding:22px;margin:0 auto;background:#F6E8C8;box-sizing:border-box;transform-origin:top left}#previewBill{width:794px;margin:0;background:#F6E8C8;box-shadow:0 4px 24px #0008}button:disabled{opacity:.45;cursor:not-allowed}@media(max-width:600px){.preview-toolbar{gap:5px}.preview-toolbar .btn{padding:8px 10px;font-size:13px}}
+.preview-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:4px 2px 8px}.preview-heading h3{margin:0!important}.preview-actions{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.color-choice{display:inline-flex;align-items:center;gap:6px}.color-choice.active{border-color:var(--ac);box-shadow:inset 0 0 0 1px var(--ac)}.color-dot{display:inline-block;width:13px;height:13px;border-radius:50%;border:1px solid #ffffff66}.color-dot.blue{background:#243B70}.color-dot.red{background:#c62828}.bill.entry-red .v,.bill.entry-red td,.bill.entry-red .gs span{color:#c62828!important}#previewFull{position:fixed;inset:0;z-index:1000;background:#171522;display:flex;flex-direction:column;padding:env(safe-area-inset-top,8px) 0 env(safe-area-inset-bottom,8px)}#previewFull.hide{display:none}.preview-toolbar{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;padding:8px;background:#211e32;color:#fff}.preview-toolbar .btn{padding:8px 12px}.preview-toolbar #zoomLabel{min-width:48px;text-align:center;font-weight:700;color:#fff}#previewViewport{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;padding:14px 10px 28px;touch-action:pan-x pan-y;-webkit-overflow-scrolling:touch}#previewStage{width:838px;padding:22px;margin:0 auto;background:#F6E8C8;box-sizing:border-box;transform-origin:top left}#previewBill{width:794px;margin:0;background:#F6E8C8;box-shadow:0 4px 24px #0008}button:disabled{opacity:.45;cursor:not-allowed}#updBar{position:sticky;top:0;z-index:1200;padding:6px 10px;background:var(--bg)}#updBar.hide{display:none}#updBtn{width:100%;max-width:880px;display:block;margin:0 auto;padding:12px;font-size:15px;font-weight:700;border-radius:10px;background:var(--ac);color:#fff;border:0}#updBtn[disabled]{opacity:.8}#updMsg{max-width:880px;margin:4px auto 0;font-size:12px;color:var(--mut);text-align:center}@media print{#updBar{display:none!important}}@media(max-width:600px){.preview-toolbar{gap:5px}.preview-toolbar .btn{padding:8px 10px;font-size:13px}}
 </style><style>body.start .ui:not(#start),body.start #wrap{display:none}body:not(.start) #start{display:none}#start{padding-top:24px}#start .card{padding:16px}#start h3{font-size:18px;margin-bottom:12px}#start .g{grid-template-columns:1fr;gap:12px}#start .btn{width:100%;padding:12px}</style></head><body class="start">
+<div id="updBar" class="hide"><button id="updBtn" type="button"></button><div id="updMsg"></div></div>
 <div id="start" class="ui"><div class="card"><h3>New bill</h3><div class="g"><div><label>Invoice No.</label><input id="s_inv"></div><div><label>Vehicle Number</label><input id="s_vn" style="text-transform:uppercase" autocomplete="off"></div><div><label>Location</label><select id="s_grp"></select></div><div><label>Business name</label><select id="s_csel"></select></div></div><h3 style="margin:18px 0 8px;font-size:15px">Items</h3><div id="s_items"></div><button class="btn" id="s_addi" style="margin-top:6px">+ Add item</button><div class="row"><button class="btn pri" id="snext">Next</button></div></div></div>
 <div class="ui">
 
@@ -532,7 +533,7 @@ const L=$("grp").value,ns=L?Object.keys(custs).filter(k=>custs[k].grp===L).sort(
 $("csel").innerHTML='<option value="">'+(L?"— choose business name —":"choose location first")+'</option>'+ns.map(n=>`<option value="${esc(n)}">${esc(n)}</option>`).join("");$("csel").disabled=!L;$("csel").value=ns.includes(cur)?cur:"";
 $("cl").innerHTML=(L?ns:Object.keys(custs).sort()).map(n=>`<option value="${esc(n)}">`).join("")}
 const _l2=lists;lists=function(){_l2();fillSel()};
-$("grp").onchange=()=>{fillSel();render()};
+$("grp").onchange=()=>{fillSel();autoVehicle("grp","vn");render()};
 $("csel").onchange=()=>{if(!$("csel").value)return;$("bn").value=$("csel").value;$("bn").dispatchEvent(new Event("input",{bubbles:true}))};
 $("ks").addEventListener("input",()=>stateCode("ks","kc"));
 $("ksave").onclick=()=>{const n=val("kn");if(!n){alert("Enter customer name");return}custs[n]={a:val("ka"),g:val("kg").toUpperCase(),s:val("ks"),c:val("kc"),p:val("kp"),t:val("kt"),grp:val("kgrp")};store.set("fsw_custs",custs);["kn","ka","kg","ks","kc","kp","kgrp"].forEach(i=>$(i).value="");$("kt").value="auto";lists()};
@@ -548,7 +549,10 @@ $("brest").onclick=()=>{try{const d=JSON.parse($("bj").value);if(!confirm("Repla
 lists();blank();
 
 function fillSC(){const L=$("s_grp").value,ns=L?Object.keys(custs).filter(k=>custs[k].grp===L).sort():[];$("s_csel").innerHTML='<option value="">'+(L?"— choose business name —":"choose location first")+'</option>'+ns.map(n=>`<option value="${esc(n)}">${esc(n)}</option>`).join("");$("s_csel").disabled=!L}
-$("s_grp").onchange=fillSC;
+// Locations that always use the same vehicle: picking the location fills Vehicle Number.
+const LOC_VEHICLE={Dehradun:"UP19T1502"};
+function autoVehicle(locId,vnId){const v=LOC_VEHICLE[$(locId).value],cur=$(vnId).value.trim().toUpperCase(),auto=Object.values(LOC_VEHICLE);if(v){if(!cur||auto.includes(cur))$(vnId).value=v}else if(auto.includes(cur))$(vnId).value=""}
+$("s_grp").onchange=()=>{fillSC();autoVehicle("s_grp","s_vn")};
 
 function showStart(){$("s_inv").value=$("inv").value;$("s_vn").value="";drawItems();$("s_grp").innerHTML=$("grp").innerHTML;$("s_grp").value=$("grp").value;fillSC();document.body.classList.add("start");scrollTo(0,0)}
 // Keep phone/browser Back navigation inside the app.
@@ -559,5 +563,35 @@ $("snext").onclick=()=>{$("inv").value=val("s_inv");$("vn").value=val("s_vn").to
 
 const _ld=load;load=function(B){document.body.classList.remove("start");_ld(B)};
 showStart();refreshNextBillButton();
-</script><script>if(window.Capacitor){const nativeShareScript=document.createElement("script");nativeShareScript.src="capacitor-native-share.js";nativeShareScript.async=true;document.head.appendChild(nativeShareScript)}</script><script>if("serviceWorker"in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(r=>r.update()).catch(()=>{}))</script>
+</script><script>if(window.Capacitor){const nativeShareScript=document.createElement("script");nativeShareScript.src="capacitor-native-share.js";nativeShareScript.async=true;document.head.appendChild(nativeShareScript)}</script><script>
+// In-app update (Android app only): checks the latest GitHub Release and installs it on tap.
+(function(){
+ const REPO="wroxtaaar/Billing",bar=document.getElementById("updBar"),btn=document.getElementById("updBtn"),msg=document.getElementById("updMsg");
+ let latest=null,busy=false,checking=false;
+ const say=t=>{msg.textContent=t||""};
+ async function check(){
+  const n=window.__nativeUpdate;if(!n||busy||checking)return;checking=true;
+  try{
+   const cur=(await n.version()).versionCode;
+   const r=await fetch("https://api.github.com/repos/"+REPO+"/releases/latest",{headers:{Accept:"application/vnd.github+json"},cache:"no-store"});
+   if(!r.ok)return;const rel=await r.json(),num=parseInt(String(rel.tag_name||"").replace(/^\D+/,""),10),
+    asset=(rel.assets||[]).find(a=>/\.apk$/i.test(a.name));
+   if(num>cur&&asset){latest={num,url:asset.browser_download_url};btn.textContent="⬇ Update available – tap to update";btn.disabled=false;say("");bar.classList.remove("hide")}
+   else{latest=null;bar.classList.add("hide")}
+  }catch(e){/* offline or rate-limited: try again later */}finally{checking=false}
+ }
+ btn.addEventListener("click",async()=>{
+  if(!latest||busy)return;busy=true;btn.disabled=true;btn.textContent="Downloading… 0%";say("Keep the app open until the installer appears.");
+  try{
+   await window.__nativeUpdate.install(latest.url,p=>{btn.textContent="Downloading… "+p+"%"});
+   btn.textContent="Opening installer…";say("Tap Install when Android asks. The app will restart.");
+  }catch(e){
+   btn.disabled=false;btn.textContent="⬇ Update available – tap to update";
+   say(e&&e.code==="NEEDS_PERMISSION"?"Turn on “Allow from this source”, go back, then tap Update again.":((e&&e.message)||"Update failed. Please try again."));
+  }finally{busy=false}
+ });
+ function start(){check();document.addEventListener("visibilitychange",()=>{if(!document.hidden)check()})}
+ if(window.__nativeUpdate)start();else addEventListener("fsw-native-ready",start,{once:true});
+})();
+</script><script>if("serviceWorker"in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(r=>r.update()).catch(()=>{}))</script>
 </body></html>

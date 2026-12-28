@@ -5,13 +5,9 @@ on:
   push:
     branches:
       - main
-    paths:
-      - "WebApp/**"
-      - "Android/**"
-      - ".github/workflows/android-apk.yml"
 
 permissions:
-  contents: read
+  contents: write # needed to publish the APK as a GitHub Release (the app's update source)
 
 concurrency:
   group: android-apk-${{ github.ref }}
@@ -63,6 +59,7 @@ jobs:
           npx cap add android
           mkdir -p android/app/src/main/java/com/fancysteelworks/invoice
           cp Android/SaveInvoicePlugin.java android/app/src/main/java/com/fancysteelworks/invoice/SaveInvoicePlugin.java
+          cp Android/AppUpdatePlugin.java android/app/src/main/java/com/fancysteelworks/invoice/AppUpdatePlugin.java
           cat > android/app/src/main/java/com/fancysteelworks/invoice/MainActivity.java <<'EOF'
           package com.fancysteelworks.invoice;
 
@@ -73,10 +70,12 @@ jobs:
               @Override
               public void onCreate(Bundle savedInstanceState) {
                   registerPlugin(SaveInvoicePlugin.class);
+                  registerPlugin(AppUpdatePlugin.class);
                   super.onCreate(savedInstanceState);
               }
           }
           EOF
+          python3 Android/patch_manifest.py android
           npx cap sync android
 
       - name: Configure permanent APK signing
@@ -164,5 +163,24 @@ jobs:
           path: android/app/build/outputs/apk/release/app-release.apk
           if-no-files-found: error
           retention-days: 30
+
+      # The installed app checks the latest GitHub Release for a higher build
+      # number (tag "build-N", N = versionCode) and installs its APK asset.
+      - name: Publish release for in-app update
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          cp android/app/build/outputs/apk/release/app-release.apk fancy-steel-invoice.apk
+          gh release create "build-${GITHUB_RUN_NUMBER}" fancy-steel-invoice.apk \
+            --repo "${GITHUB_REPOSITORY}" \
+            --target "${GITHUB_SHA}" \
+            --title "Build ${GITHUB_RUN_NUMBER}" \
+            --notes "$(git log -1 --pretty=%s)" \
+            --latest
+          # keep only the 10 newest releases
+          gh release list --repo "${GITHUB_REPOSITORY}" --limit 200 --json tagName,createdAt \
+            --jq 'sort_by(.createdAt) | reverse | .[10:] | .[].tagName' \
+            | xargs -r -n1 gh release delete --repo "${GITHUB_REPOSITORY}" --cleanup-tag --yes || true
 
 # Re-run after refreshing the Base64 keystore secret.

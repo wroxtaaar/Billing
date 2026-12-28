@@ -1,4 +1,4 @@
-const CACHE = "fsw-invoice-v4";
+const CACHE = "fsw-invoice-v5";
 const SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icons/icon-192.png", "./icons/icon-512.png"];
 const LIB = "https://cdn.jsdelivr.net/npm/html-to-image@1.11.11/dist/html-to-image.min.js";
 
@@ -18,6 +18,7 @@ self.addEventListener("activate", e => {
 // network first (so updates show up), fall back to cache when offline
 self.addEventListener("fetch", e => {
   if (e.request.method !== "GET") return;
+  if (new URL(e.request.url).hostname === "api.github.com") return; // update checks must never come from cache
   e.respondWith(
     fetch(e.request).then(r => {
       if (r.ok || r.type === "opaque") { const copy = r.clone(); caches.open(CACHE).then(c => c.put(e.request, copy)); }

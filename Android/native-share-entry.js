@@ -12,3 +12,16 @@ window.__nativeInvoiceSave = async (blob, filename) => {
   const data = String(dataUrl).split(",")[1];
   return InvoiceSaver.savePng({ filename, data });
 };
+
+// ---- In-app updates -------------------------------------------------------
+const AppUpdater = registerPlugin("AppUpdater");
+
+window.__nativeUpdate = {
+  version: () => AppUpdater.getVersion(),
+  install: async (url, onProgress) => {
+    const handle = await AppUpdater.addListener("progress", e => onProgress && onProgress(e.percent));
+    try { return await AppUpdater.downloadAndInstall({ url }); }
+    finally { handle.remove(); }
+  },
+};
+window.dispatchEvent(new Event("fsw-native-ready"));
