@@ -349,7 +349,8 @@ let bills=store.get("fsw_bills",[]),custs=store.get("fsw_custs",{}),itemsDb=stor
 (function(){try{const S=JSON.parse(document.getElementById("seed").textContent),h=String(JSON.stringify(S).split("").reduce((a,c)=>(a*31+c.charCodeAt(0))|0,7));
 if(store.get("fsw_seedv","")!==h){Object.keys(S).forEach(g=>S[g].forEach(x=>{const o=custs[x.name]||{};custs[x.name]={a:x.address||"",g:(x.gstin||"").toUpperCase(),s:x.state||"",c:x.stateCode||"",p:x.placeOfSupply||o.p||"",t:o.t||"auto",grp:g}}));store.set("fsw_custs",custs);store.set("fsw_seedv",h)}}catch(e){}})();
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-const fmt=n=>n?(+n).toLocaleString("en-IN",{minimumFractionDigits:2,maximumFractionDigits:2}):"";
+// Whole amounts print without ".00"; amounts with paise print two decimals (e.g. 7,254.50).
+const fmt=n=>{if(!n)return"";const v=Math.round(+n*100)/100,d=Number.isInteger(v)?0:2;return v.toLocaleString("en-IN",{minimumFractionDigits:d,maximumFractionDigits:d})};
 const dmy=d=>d?d.split("-").reverse().join("/"):"";
 function words(n){const a="Zero One Two Three Four Five Six Seven Eight Nine Ten Eleven Twelve Thirteen Fourteen Fifteen Sixteen Seventeen Eighteen Nineteen".split(" "),b="  Twenty Thirty Forty Fifty Sixty Seventy Eighty Ninety".split(" ");
 const two=x=>x<20?a[x]:b[Math.floor(x/10)]+(x%10?" "+a[x%10]:"");
