@@ -349,6 +349,9 @@ let bills=store.get("fsw_bills",[]),custs=store.get("fsw_custs",{}),itemsDb=stor
 (function(){try{const S=JSON.parse(document.getElementById("seed").textContent),h=String(JSON.stringify(S).split("").reduce((a,c)=>(a*31+c.charCodeAt(0))|0,7));
 if(store.get("fsw_seedv","")!==h){Object.keys(S).forEach(g=>S[g].forEach(x=>{const o=custs[x.name]||{};custs[x.name]={a:x.address||"",g:(x.gstin||"").toUpperCase(),s:x.state||"",c:x.stateCode||"",p:x.placeOfSupply||o.p||"",t:o.t||"auto",grp:g}}));store.set("fsw_custs",custs);store.set("fsw_seedv",h)}}catch(e){}})();
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+// Business names are listed A-Z, except these, which are always shown last.
+const LAST_NAMES=["M/S HIND HARDWARE AND SANITARY STORE"];
+const byName=(a,b)=>(LAST_NAMES.includes(a)-LAST_NAMES.includes(b))||(a<b?-1:a>b?1:0);
 // Whole amounts print without ".00"; amounts with paise print two decimals (e.g. 7,254.50).
 const fmt=n=>{if(!n)return"";const v=Math.round(+n*100)/100,d=Number.isInteger(v)?0:2;return v.toLocaleString("en-IN",{minimumFractionDigits:d,maximumFractionDigits:d})};
 const dmy=d=>d?d.split("-").reverse().join("/"):"";
@@ -518,13 +521,13 @@ async function runInvoiceDownload(button){
 async function downloadInvoiceImage(){return runInvoiceDownload($("png"))}
 $("png").onclick=downloadInvoiceImage;
 function refreshNextBillButton(){
- const location=val("grp"),business=val("bn"),names=location?Object.keys(custs).filter(name=>custs[name].grp===location).sort():[],index=names.indexOf(business);
+ const location=val("grp"),business=val("bn"),names=location?Object.keys(custs).filter(name=>custs[name].grp===location).sort(byName):[],index=names.indexOf(business);
  const canAdvance=!!location&&!!business&&index>=0&&index<names.length-1;
  $("nextBill").disabled=!canAdvance;
  $("nextBill").title=canAdvance?"Move to the next business":"Choose a location and business; Next Bill is unavailable after the last business";
 }
 $("nextBill").onclick=()=>{
- const current=getBill(),location=val("grp"),names=location?Object.keys(custs).filter(name=>custs[name].grp===location).sort():[],index=names.indexOf(current.b.n);
+ const current=getBill(),location=val("grp"),names=location?Object.keys(custs).filter(name=>custs[name].grp===location).sort(byName):[],index=names.indexOf(current.b.n);
  if(!location||!current.b.n){alert("Choose a location and business name first.");refreshNextBillButton();return}
  if(index<0||index>=names.length-1){refreshNextBillButton();return}
  if(!current.inv){alert("Enter an invoice number first");return}
@@ -551,7 +554,7 @@ $("il").innerHTML=Object.keys(itemsDb).map(n=>`<option value="${esc(n)}">`).join
 function fillSel(){const g=$("grp").value,gs=[...new Set(Object.values(custs).map(c=>c.grp).filter(Boolean))].sort();
 $("grp").innerHTML='<option value="">— choose location —</option>'+gs.map(x=>`<option value="${esc(x)}">${esc(x)}</option>`).join("");$("grp").value=gs.includes(g)?g:"";
 $("gl").innerHTML=gs.map(x=>`<option value="${esc(x)}">`).join("");
-const L=$("grp").value,ns=L?Object.keys(custs).filter(k=>custs[k].grp===L).sort():[],cur=$("csel").value;
+const L=$("grp").value,ns=L?Object.keys(custs).filter(k=>custs[k].grp===L).sort(byName):[],cur=$("csel").value;
 $("csel").innerHTML='<option value="">'+(L?"— choose business name —":"choose location first")+'</option>'+ns.map(n=>`<option value="${esc(n)}">${esc(n)}</option>`).join("");$("csel").disabled=!L;$("csel").value=ns.includes(cur)?cur:"";
 $("cl").innerHTML=(L?ns:Object.keys(custs).sort()).map(n=>`<option value="${esc(n)}">`).join("")}
 const _l2=lists;lists=function(){_l2();fillSel()};
@@ -570,7 +573,7 @@ $("bshow").onclick=()=>{$("bj").value=JSON.stringify({customers:custs,products:i
 $("brest").onclick=()=>{try{const d=JSON.parse($("bj").value);if(!confirm("Replace current data with this backup?"))return;custs=d.customers||{};itemsDb=d.products||{};bills=d.bills||[];store.set("fsw_custs",custs);store.set("fsw_items",itemsDb);store.set("fsw_bills",bills);lists();blank();alert("Restored")}catch(e){alert("That text is not a valid backup")}};
 lists();blank();
 
-function fillSC(){const L=$("s_grp").value,ns=L?Object.keys(custs).filter(k=>custs[k].grp===L).sort():[];$("s_csel").innerHTML='<option value="">'+(L?"— choose business name —":"choose location first")+'</option>'+ns.map(n=>`<option value="${esc(n)}">${esc(n)}</option>`).join("");$("s_csel").disabled=!L}
+function fillSC(){const L=$("s_grp").value,ns=L?Object.keys(custs).filter(k=>custs[k].grp===L).sort(byName):[];$("s_csel").innerHTML='<option value="">'+(L?"— choose business name —":"choose location first")+'</option>'+ns.map(n=>`<option value="${esc(n)}">${esc(n)}</option>`).join("");$("s_csel").disabled=!L}
 // Locations that always use the same vehicle: picking the location fills Vehicle Number.
 const LOC_VEHICLE={Dehradun:"UP19T1502"};
 function autoVehicle(locId,vnId){const v=LOC_VEHICLE[$(locId).value],cur=$(vnId).value.trim().toUpperCase(),auto=Object.values(LOC_VEHICLE);if(v){if(!cur||auto.includes(cur))$(vnId).value=v}else if(auto.includes(cur))$(vnId).value=""}
